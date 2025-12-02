@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Крестики-нолики: День Благодарения</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-color: #fdf5e6;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #8b4513;
+      text-align: center;
+    }
+    #status {
+      margin: 15px 0;
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #5a3220;
+    }
+    #board {
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      grid-gap: 8px;
+    }
+    .cell {
+      width: 120px;
+      height: 120px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border: 3px solid #8b4513;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      font-size: 3.2em;
+      font-weight: bold;
+      color: white;
+      text-shadow:
+        -1px -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 1px 0 #000,
+        1px 1px 0 #000,
+        0 0 8px rgba(0,0,0,0.6);
+    }
+    .cell.used {
+      cursor: not-allowed;
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 1em;
+      background-color: #d2691e;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #a0522d;
+    }
+  </style>
+</head>
+<body>
+  <h1>🍂 Крестики-нолики: День Благодарения 🦃</h1>
+  <div id="status">Ходит: X</div>
+  <div id="board"></div>
+  <button onclick="resetGame()">Начать заново</button>
+
+  <script>
+    const backgrounds = [
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLGXI9UHBlRqVt-JUAzJrO76wfp3o7-pIcMhlz_6fWOuMY-rOwmtWOCQkqEjs14jjJu70&usqp=CAU", // 0: pumpkin
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrosKDjdn4gP0hyec4mC7BaQO8ItVmXbwEDA&s", // 1: turkey
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAkzetd-Q8s8SiVueSP78DSDobpZ9q-cHRNA&s", // 2: autumn
+      "https://res.cloudinary.com/jerrick/image/upload/d_642250b563292b35f27461a7.png,f_jpg,fl_progressive,q_auto,w_1024/6437c763f1d35c001d364f37.jpg", // 3: family
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyxzgIk0k0LP4385F3_Xci2YNI6ZcYou7NNA&s", // 4: pumpkin pie
+      "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/a179c535-18f6-48ce-bad7-f4fc8f2b7aa2/pexels-elena-olesik-6229146.jpg", // 5: native americans
+      "https://cdn.prod.website-files.com/600faaecb03ce57f6fa98050/67211a8059f3f768d1035aa6_Parade_Natalya.webp", // 6: THANKSGIVING PARADE (ваша новая ссылка!)
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQI8mJaexq94edtBCwP3x2lLNwgsAG41uOXwA&s", // 7: corn
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWCsp9jtCVp6i_3dD_-3YN485V6fAzm_3N6A&s" // 8: cranberry
+    ];
+
+    let currentPlayer = 'X';
+    let gameBoard = ['', '', '', '', '', '', '', '', ''];
+    
+    const winningCombinations = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    const statusDiv = document.getElementById('status');
+    const boardDiv = document.getElementById('board');
+
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      cell.classList.add('cell');
+      cell.dataset.index = i;
+      cell.style.backgroundImage = `url(${backgrounds[i]})`;
+      cell.addEventListener('click', handleCellClick);
+      boardDiv.appendChild(cell);
+    }
+
+    function handleCellClick(event) {
+      const index = event.target.dataset.index;
+      if (gameBoard[index] !== '' || checkWinner()) return;
+
+      gameBoard[index] = currentPlayer;
+      event.target.textContent = currentPlayer;
+      event.target.classList.add('used');
+
+      if (checkWinner()) {
+        statusDiv.textContent = `Победил: ${currentPlayer}!`;
+        return;
+      }
+
+      if (!gameBoard.includes('')) {
+        statusDiv.textContent = 'Ничья!';
+        return;
+      }
+
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      statusDiv.textContent = `Ходит: ${currentPlayer}`;
+    }
+
+    function checkWinner() {
+      for (const combo of winningCombinations) {
+        const [a, b, c] = combo;
+        if (gameBoard[a] && gameBoard[a] === gameBoard[b] && gameBoard[a] === gameBoard[c]) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function resetGame() {
+      currentPlayer = 'X';
+      gameBoard = ['', '', '', '', '', '', '', '', ''];
+      statusDiv.textContent = 'Ходит: X';
+      const cells = document.querySelectorAll('.cell');
+      cells.forEach((cell, i) => {
+        cell.textContent = '';
+        cell.classList.remove('used');
+        cell.style.backgroundImage = `url(${backgrounds[i]})`;
+      });
+    }
+  </script>
+</body>
+</html>
